@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClearPath Voice | Emergency Coordination Demo</title>
+<style>
+:root {
+  --navy: #10213b;
+  --blue: #1358d4;
+  --bg: #f3f6fb;
+  --ink: #18243a;
+  --muted: #66748a;
+  --green: #16865b;
+  --red: #c53535;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+header {
+  background: var(--navy);
+  color: white;
+  padding: 18px 5vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { font-size: 22px; font-weight: 800; }
+.tag {
+  font-size: 12px;
+  background: #27405f;
+  padding: 7px 10px;
+  border-radius: 20px;
+}
+main { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+.intro { margin-bottom: 18px; }
+.intro h1 { margin: 0 0 6px; font-size: 30px; }
+.intro p { color: var(--muted); margin: 0; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+.tab, button, select {
+  font: inherit;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+.tab { background: #e3eaf4; color: #31425b; font-weight: 700; }
+.tab.active { background: var(--blue); color: white; }
+.layout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; }
+.card {
+  background: white;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 8px 26px #1c36500a;
+}
+.card h2 { font-size: 18px; margin: 0 0 14px; }
+.map {
+  height: 330px;
+  border-radius: 14px;
+  background: #e9f0e8;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d5e2d5;
+}
+.road {
+  position: absolute;
+  background: white;
+  border: 1px solid #d2d8de;
+  height: 30px;
+  width: 120%;
+  top: 45%;
+  left: -10%;
+  transform: rotate(-17deg);
+}
+.road.two { top: 48%; transform: rotate(55deg); height: 24px; }
+.road.three { top: 15%; transform: rotate(7deg); height: 18px; }
+.route {
+  position: absolute;
+  top: 47%;
+  left: 17%;
+  width: 64%;
+  height: 5px;
+  background: #2467dd;
+  transform: rotate(-17deg);
+  border-radius: 10px;
+}
+.pin {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px #0002;
+}
+.ambulance { top: 42%; left: 16%; background: white; border: 3px solid #d83a3a; }
+.junction { top: 32%; left: 61%; background: white; border: 3px solid #f2a900; }
+.hospital { top: 20%; left: 78%; background: white; border: 3px solid #16865b; }
+.maplabel {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: #ffffffed;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #4a586b;
+}
+.status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+button.primary { background: var(--blue); color: white; font-weight: 700; }
+button.secondary { background: #edf2f9; color: #20334e; font-weight: 700; }
+button.danger { background: #fff0f0; color: #a72b2b; font-weight: 700; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.metric { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric div { background: #f5f8fc; padding: 12px; border-radius: 12px; }
+.metric strong { display: block; font-size: 21px; }
+.metric small { color: var(--muted); }
+.alert {
+  padding: 14px;
+  background: #fff6e3;
+  border: 1px solid #ffe1a1;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 12px 0;
+}
+.log { max-height: 170px; overflow: auto; font-size: 13px; color: #536177; }
+.log p { padding: 8px 0; border-bottom: 1px solid #eef1f5; margin: 0; }
+label { font-size: 13px; color: var(--muted); display: block; margin: 12px 0 6px; }
+select { background: #f1f5fb; width: 100%; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 14px; }
+@media(max-width:760px) {
+  .layout { grid-template-columns: 1fr; }
+  .map { height: 270px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🚑 ClearPath Voice</div>
+  <div class="tag">Prototype • Simulated emergency journey</div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Every second deserves a clear path.</h1>
+    <p>Voice-first coordination between ambulance teams, motorists and traffic authorities.</p>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-view="ambulance">Ambulance</button>
+    <button class="tab" data-view="motorist">Motorist alert</button>
+    <button class="tab" data-view="police">Traffic control</button>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <div class="status">
+        <span class="dot"></span>
+        <span id="status">Demo ready · no real emergency service connected</span>
+      </div>
+
+      <h2 id="mapTitle">Ambulance route overview</h2>
+
+      <div class="map">
+        <div class="road"></div>
+        <div class="road two"></div>
+        <div class="road three"></div>
+        <div class="route"></div>
+        <div class="pin ambulance" id="ambPin">🚑</div>
+        <div class="pin junction">🚦</div>
+        <div class="pin hospital">✚</div>
+        <div class="maplabel" id="mapLabel">Junction A → City Hospital · simulated</div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="start">▶ Start demo journey</button>
+        <button class="secondary" id="voice">🎙 Voice command</button>
+        <button class="secondary" id="speak">🔊 Play alert</button>
+        <button class="danger" id="reset">Reset</button>
+      </div>
+
+      <div class="alert" id="alert">
+        Ready. Start the demo to simulate an ambulance approaching a congested junction.
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2 id="sideTitle">Emergency status</h2>
+
+      <div class="metric">
+        <div><strong id="distance">2.4 km</strong><small>To hospital (simulated)</small></div>
+        <div><strong id="eta">9 min</strong><small>Estimated time (demo)</small></div>
+      </div>
+
+      <label for="language">Spoken alert language</label>
+      <select id="language">
+        <option value="en-US">English</option>
+        <option value="te-IN">Telugu (browser support varies)</option>
+        <option value="hi-IN">Hindi (browser support varies)</option>
+      </select>
+
+      <div class="alert" id="voiceText">
+        “An ambulance is approaching. Please give way safely and avoid blocking the junction.”
+      </div>
+
+      <h2>Activity log</h2>
+      <div class="log" id="log"><p>System initialized with simulated data.</p></div>
+
+      <p class="note">
+        Safety note: This is a hackathon prototype. It does not contact emergency
+        services, track real vehicles, or control traffic signals. Alerts are simulated
+        and must never replace official emergency instructions.
+      </p>
+    </aside>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let view = "ambulance";
+let step = 0;
+let timer = null;
+let active = false;
+
+const tabs = [...document.querySelectorAll(".tab")];
+
+function log(message) {
+  const p = document.createElement("p");
+  p.textContent = new Date().toLocaleTimeString() + " · " + message;
+  $("log").prepend(p);
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    log("Speech playback unavailable in this browser.");
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = $("language").value;
+  utterance.rate = 0.93;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+}
+
+function alertText() {
+  const language = $("language").value;
+
+  if (language === "te-IN") {
+    return "అంబులెన్స్ సమీపిస్తోంది. దయచేసి సురక్షితంగా దారి ఇవ్వండి.";
+  }
+
+  if (language === "hi-IN") {
+    return "एम्बुलेंस पास आ रही है। कृपया सुरक्षित रूप से रास्ता दें।";
+  }
+
+  return "An ambulance is approaching. Please give way safely and avoid blocking the junction.";
+}
+
+function setAlert(message) {
+  $("alert").textContent = message;
+  $("voiceText").textContent = "“" + alertText() + "”";
+}
+
+function updateView() {
+  tabs.forEach(button => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+
+  const titles = {
+    ambulance: ["Ambulance route overview", "Emergency status"],
+    motorist: ["Approaching ambulance alert", "Motorist notification"],
+    police: ["Traffic coordination map", "Traffic control status"]
+  };
+
+  $("mapTitle").textContent = titles[view][0];
+  $("sideTitle").textContent = titles[view][1];
+
+  if (view === "motorist") {
+    setAlert("Motorist view: A simulated ambulance is approaching this road. Listen to the safety alert.");
+  } else if (view === "police") {
+    setAlert("Control view: Monitor the simulated ambulance route and coordinate safe passage at the next junction.");
+  } else {
+    setAlert(active
+      ? "Emergency mode active. Route monitoring is running."
+      : "Ready. Start the demo to simulate an ambulance approaching a congested junction.");
+  }
+}
+
+tabs.forEach(button => {
+  button.addEventListener("click", () => {
+    view = button.dataset.view;
+    updateView();
+  });
+});
+
+function tick() {
+  step++;
+
+  const position = Math.min(16 + step * 8, 72);
+  $("ambPin").style.left = position + "%";
+  $("distance").textContent = Math.max(0, 2.4 - step * 0.4).toFixed(1) + " km";
+  $("eta").textContent = Math.max(1, 9 - step) + " min";
+
+  if (step === 2) {
+    setAlert("Traffic bottleneck detected ahead. Nearby connected motorists are being alerted.");
+    log("Congestion alert simulated.");
+    speak(alertText());
+  }
+
+  if (step === 4) {
+    setAlert("Ambulance nearing Junction A. Motorists: give way safely and keep the junction clear.");
+    log("Voice alert played for approaching junction.");
+    speak(alertText());
+  }
+
+  if (step >= 7) {
+    clearInterval(timer);
+    timer = null;
+    active = false;
+    $("status").textContent = "Demo complete · ambulance reached simulated hospital";
+    $("distance").textContent = "0.0 km";
+    $("eta").textContent = "Arrived";
+    setAlert("Journey complete. The ambulance has passed the simulated junction and reached the hospital.");
+    log("Demo journey completed.");
+  }
+}
+
+$("start").addEventListener("click", () => {
+  if (timer) clearInterval(timer);
+
+  step = 0;
+  active = true;
+  $("status").textContent = "Emergency mode active · simulated route";
+  $("ambPin").style.left = "16%";
+  $("distance").textContent = "2.4 km";
+  $("eta").textContent = "9 min";
+  log("Emergency mode activated in demo.");
+  setAlert("Emergency mode activated. Simulated ambulance route tracking has started.");
+  timer = setInterval(tick, 1800);
+});
+
+$("reset").addEventListener("click", () => {
+  if (timer) clearInterval(timer);
+
+  timer = null;
+  step = 0;
+  active = false;
+  $("ambPin").style.left = "16%";
+  $("status").textContent = "Demo ready · no real emergency service connected";
+  $("distance").textContent = "2.4 km";
+  $("eta").textContent = "9 min";
+  setAlert("Demo reset. Ready to start again.");
+  log("Demo reset.");
+});
+
+$("speak").addEventListener("click", () => {
+  speak(alertText());
+  log("Spoken alert requested.");
+});
+
+$("voice").addEventListener("click", () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    const command = prompt(
+      "Voice recognition is not supported here. Type a demo command:",
+      "Start emergency mode"
+    );
+
+    if (command) {
+      log("Command entered: " + command);
+
+      if (/start|activate|emergency/i.test(command)) {
+        $("start").click();
+      } else {
+        speak("Try saying: Start emergency mode.");
+      }
+    }
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = $("language").value;
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    const command = event.results[0][0].transcript;
+    log("Voice command: " + command);
+
+    if (/start|activate|emergency/i.test(command)) {
+      $("start").click();
+    } else if (/alert|warn/i.test(command)) {
+      $("speak").click();
+    } else {
+      speak("Please say: Start emergency mode, or play alert.");
+    }
+  };
+
+  recognition.onerror = () => {
+    log("Voice recognition did not complete. You can use the demo button.");
+  };
+
+  recognition.start();
+});
+
+$("language").addEventListener("change", () => {
+  $("voiceText").textContent = "“" + alertText() + "”";
+});
+
+updateView();
+</script>
+</body>
+</html>
